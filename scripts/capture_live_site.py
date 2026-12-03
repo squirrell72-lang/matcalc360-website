@@ -56,15 +56,16 @@ def main():
         parser=Linked();parser.feed(page)
         for asset in parser.paths:
             if urlsplit(urljoin(ORIGIN+'/',asset)).netloc=='matcalc360.com': assets.add(safe_path(asset))
-        page=page.replace('</head>',TRACKER+'</head>',1)
+        page=page.replace('href="/favicon.ico"','href="/favicon.svg"').replace('</head>',TRACKER+'</head>',1)
         # Preserve the same URL and original application renderer.
-        file='index.html' if path=='/' else path.strip('/')+'/index.html'
+        file='index.html' if path=='/' else path.strip('/')+'.html'
         inventory[file]=save(file,page.encode('utf-8'))
     for path in sorted(assets):
-        if path.endswith('.map'): continue
+        if path.endswith('.map') or path=='/favicon.ico': continue
         asset=fetch(path,('application/javascript','text/javascript','text/css','image/','application/json','application/manifest+json','font/','application/font','application/octet-stream'))
         if path.endswith(('.js','.css','.json')): validate_public_text(asset)
         inventory[path.lstrip('/')]=save(path.lstrip('/'),asset)
+    inventory['favicon.svg']=save('favicon.svg',b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#1d252b"/><path d="M12 46V18l20 19 20-19v28" fill="none" stroke="#e87524" stroke-width="6" stroke-linejoin="round"/></svg>')
     Path('capture-inventory.json').write_text(json.dumps({'origin':ORIGIN,'sitemap_pages':len(paths),'sha256':inventory},indent=2)+'\n')
     print('Preserved',len(paths),'public routes and',len(assets),'linked assets.')
 if __name__=='__main__': main()
