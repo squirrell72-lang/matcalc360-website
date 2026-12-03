@@ -2,7 +2,7 @@ name: Preserve current MatCalc360 public deployment
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/preserve-site.yml']
+    paths: ['.github/workflows/preserve-site.yml', 'scripts/capture_live_site.py']
   workflow_dispatch:
 permissions:
   contents: write
