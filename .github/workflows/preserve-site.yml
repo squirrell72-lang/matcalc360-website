@@ -1,0 +1,34 @@
+name: Preserve current MatCalc360 public deployment
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/preserve-site.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  preserve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Capture current public site
+        run: |
+          if test -f site/index.html; then
+            echo "Snapshot already committed; preserving it unchanged."
+            exit 0
+          fi
+          python3 scripts/capture_live_site.py
+          node --check site/analytics.js
+      - name: Commit validated public assets
+        run: |
+          test -s site/index.html
+          test -s site/sitemap.xml
+          test -s capture-inventory.json
+          git config user.name "MatCalc360 website build"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add site capture-inventory.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Preserve existing public marketing pages and SEO routes"
+            git push origin HEAD:main
+          fi
